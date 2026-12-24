@@ -11,96 +11,153 @@
   <header>
     <div class="top">
       <a class="back" href="https://www.vladart.com/tools/">← VladArt tools</a>
-      <div id="modes" class="modes" role="group" aria-label="What to do">
-        <button type="button" data-mode="check" aria-pressed="true">Check a picture</button>
-        <button type="button" data-mode="sign" aria-pressed="false">Sign my art</button>
-      </div>
+      <button id="restart" class="plain" type="button" hidden>Start over</button>
     </div>
     <h1>Art Signer</h1>
-    <p>Sign your artwork so that copies, resized pictures and scans of prints can be traced back to you. Your pictures and your key never leave your computer.</p>
+    <ol id="steps" class="steps" hidden></ol>
   </header>
 
   <p id="problem" role="alert"></p>
 
-  <main id="check" class="mode">
-    <section>
-      <label class="drop" id="checkDrop">
-        <strong>Drop a picture to check</strong>
-        <span>a copy, a download, or a scan or photo of a print</span>
-        <input id="checkFile" type="file" accept="image/*" hidden>
-      </label>
-      <div class="stage" id="checkStage" hidden>
-        <div class="frame" id="checkFrame"><img id="checkImage" alt="The picture being checked"><div class="pick" id="checkPick" hidden></div></div>
-      </div>
-      <div class="row" id="checkTools" hidden>
-        <span class="note">Scan or photo with a margin? Drag around the artwork itself.</span>
-        <button id="checkWhole" type="button">Use whole picture</button>
-        <button id="checkAnother" type="button">Another picture</button>
+  <main>
+    <section class="step" id="home">
+      <p class="lead">Sign your artwork so that copies, resized pictures and scans of prints can be traced back to you. Your pictures never leave your computer.</p>
+      <div class="choices">
+        <button type="button" class="choice" id="startSign"><strong>I'm an artist</strong><span>Sign my artwork</span></button>
+        <button type="button" class="choice" id="startCheck"><strong>I have a picture</strong><span>Check whether an artist signed it</span></button>
       </div>
     </section>
-    <aside class="panel">
-      <h2>Whose signatures</h2>
-      <p class="note">Artists publish a list of their signatures. Paste its address, or open a signature file.</p>
-      <div class="row tight">
-        <input id="listUrl" type="url" placeholder="https://example.com/signatures.json" aria-label="Address of a published signature list">
-        <button id="listLoad" type="button">Load</button>
-      </div>
-      <label class="button">Open a signature file<input id="listFile" type="file" accept=".json,application/json" multiple hidden></label>
-      <ul id="sources" class="sources"></ul>
-      <h2>Result</h2>
-      <div id="result" class="result" role="status"><p class="note">Add a picture and at least one signature list.</p></div>
-    </aside>
-  </main>
 
-  <main id="sign" class="mode" hidden>
-    <section>
-      <label class="drop" id="signDrop">
-        <strong>Drop your artwork</strong>
-        <span>the best copy you have: the original file or a full-quality scan</span>
-        <input id="signFile" type="file" accept="image/*" hidden>
-      </label>
-      <div class="stage" id="signStage" hidden><div class="frame"><img id="signImage" alt="The artwork to sign"></div></div>
-      <div class="row" id="signTools" hidden><button id="signAnother" type="button">Another artwork</button></div>
-    </section>
-    <aside class="panel">
-      <h2>1. Your key</h2>
-      <div id="keyClosed">
-        <p class="note">Your key is your signature. It lives in a file on your computer, locked with a passphrase.</p>
-        <label class="button">Open my key file<input id="keyFile" type="file" accept=".json,application/json" hidden></label>
-        <button id="keyNew" type="button">Create a key</button>
-        <form id="keyForm" class="fields" hidden>
-          <label id="keyNameLabel">Artist name (shown on every signature)<input id="keyName" autocomplete="off" maxlength="80"></label>
-          <label>Passphrase (8 characters or more)<input id="keyPass" type="password" autocomplete="off"></label>
-          <label id="keyPass2Label">Passphrase again<input id="keyPass2" type="password" autocomplete="off"></label>
-          <p class="note" id="keyHelp"></p>
-          <div class="row"><button id="keyGo" class="primary" type="submit">Create and save key file</button><button id="keyCancel" type="button">Cancel</button></div>
-        </form>
+    <!-- Artist, step 1: the signature file -->
+    <section class="step" id="a1" hidden>
+      <h2>Your signature</h2>
+      <div id="keyChoice">
+        <p>Your signature lives in a small file on your computer, protected by a secret phrase that only you know.</p>
+        <div class="choices">
+          <button type="button" class="choice" id="keyNew"><strong>It's my first time</strong><span>Create my signature</span></button>
+          <label class="choice"><strong>I've signed before</strong><span>Open my signature file</span><input id="keyFile" type="file" accept=".json,application/json" hidden></label>
+        </div>
+      </div>
+      <form id="keyForm" class="fields" hidden>
+        <p id="keyHelp"></p>
+        <label id="keyNameLabel">Your name as an artist (shown on every signature)<input id="keyName" autocomplete="off" maxlength="80"></label>
+        <label><span id="keyPassText">Choose a secret phrase (8 characters or more)</span><input id="keyPass" type="password" autocomplete="off"></label>
+        <label id="keyPass2Label">Type the secret phrase again<input id="keyPass2" type="password" autocomplete="off"></label>
+        <div class="row"><button id="keyGo" class="primary" type="submit">Create my signature</button><button id="keyCancel" type="button">Back</button></div>
+      </form>
+      <div id="keySaved" hidden>
+        <p class="done">Your signature file was saved to your Downloads folder:</p>
+        <p><code id="keySavedName"></code></p>
+        <p>Keep a copy somewhere safe, such as a USB stick or your cloud drive. To sign again later you need <strong>this file and your secret phrase</strong>. Nobody can recover them for you.</p>
+        <label class="check"><input id="keyKept" type="checkbox"> I have put the file somewhere safe and I remember my secret phrase</label>
+        <div class="row"><button id="keySavedNext" class="primary" type="button" disabled>Next</button></div>
       </div>
       <div id="keyOpen" hidden>
-        <p><strong id="keyOwner"></strong><br><span class="note">Key ID</span> <code id="keyShort"></code></p>
-        <p class="note">Publish this key ID where people already trust you (your website, your profile) so they can tell your signatures from an impostor's.</p>
-        <button id="keyClose" type="button">Close key</button>
+        <p class="done">Signing as <strong id="keyOwner"></strong></p>
+        <div class="row"><button id="keyNext" class="primary" type="button">Next</button><button id="keyClose" type="button">Use a different signature</button></div>
       </div>
+    </section>
 
-      <h2>2. The artwork</h2>
-      <div class="fields">
-        <label>Title<input id="workTitle" maxlength="300"></label>
-        <div class="pair">
+    <!-- Artist, step 2: the artwork -->
+    <section class="step" id="a2" hidden>
+      <h2>Your artwork</h2>
+      <label class="drop" id="signDrop">
+        <strong>Choose your artwork</strong>
+        <span>Click here or drop a picture: the original file or your best scan</span>
+        <input id="signFile" type="file" accept="image/*" hidden>
+      </label>
+      <div id="signChosen" hidden>
+        <div class="stage" id="signStage"><div class="frame"><img id="signImage" alt="The artwork to sign"></div></div>
+        <div class="fields">
+          <label>Title<input id="workTitle" maxlength="300"></label>
           <label>Year<input id="workYear" maxlength="20"></label>
-          <label>Edition (optional)<input id="workEdition" maxlength="60" placeholder="3/50"></label>
+          <details>
+            <summary>More details (optional)</summary>
+            <div class="fields">
+              <label>Edition, for a numbered print<input id="workEdition" maxlength="60" placeholder="3/50"></label>
+              <label>Note<input id="workNote" maxlength="300" placeholder="Pencil and wash on paper"></label>
+            </div>
+          </details>
         </div>
-        <label>Note (optional)<input id="workNote" maxlength="300" placeholder="Pencil and wash on paper"></label>
       </div>
-      <div class="row"><button id="signGo" class="primary" type="button" disabled>Sign</button><span class="note" id="signNote" role="status"></span></div>
-
-      <h2>3. Your signatures</h2>
-      <p class="note">Save the list and put it on your website. Anyone can then check a picture against it.</p>
-      <ul id="signed" class="sources"></ul>
       <div class="row">
-        <label class="button">Add my existing list<input id="mineFile" type="file" accept=".json,application/json" hidden></label>
-        <button id="mineSave" type="button" disabled>Save list (signatures.json)</button>
+        <button id="signGo" class="primary" type="button" disabled>Sign this artwork</button>
+        <button id="signAnother" type="button" hidden>Choose another picture</button>
+        <button type="button" data-go="a1">Back</button>
+        <span class="note" id="signNote" role="status"></span>
       </div>
-    </aside>
+    </section>
+
+    <!-- Artist, step 3: signed -->
+    <section class="step" id="a3" hidden>
+      <h2 class="done" id="signedTitle">Signed</h2>
+      <p>Artworks you have signed now:</p>
+      <ul id="signed" class="sources"></ul>
+      <div class="row"><button class="primary" type="button" data-go="a4">Next: share my signatures</button><button id="signMore" type="button">Sign another artwork</button></div>
+    </section>
+
+    <!-- Artist, step 4: share -->
+    <section class="step" id="a4" hidden>
+      <h2>Share your signatures</h2>
+      <p>Your signatures go into one file, <code>signatures.json</code>. People use it to check that a picture is yours.</p>
+      <div class="box">
+        <p><strong>Signed art here before?</strong> Add your earlier <code>signatures.json</code> first, so old and new signatures stay together.</p>
+        <label class="button">Add my earlier file<input id="mineFile" type="file" accept=".json,application/json" hidden></label>
+        <span class="note" id="mineNote" role="status"></span>
+      </div>
+      <div class="row"><button id="mineSave" class="primary" type="button" disabled>Save my signatures file</button><span class="note" id="saveNote" role="status"></span></div>
+      <ol class="how">
+        <li><strong>Have a website?</strong> Put the file on it, and give people its web address. They paste the address into “I have a picture”.</li>
+        <li><strong>No website?</strong> Send the file together with your artwork. The buyer opens it in “I have a picture”.</li>
+        <li>Show your <strong>signature number</strong> where people already know you (your website, your profile), so they can tell your signatures from an impostor's: <code id="keyShort"></code></li>
+      </ol>
+      <div class="row"><button type="button" data-go="a3">Back</button><button id="signMore2" type="button">Sign another artwork</button></div>
+    </section>
+
+    <!-- Check, step 1: the picture -->
+    <section class="step" id="c1" hidden>
+      <h2>The picture to check</h2>
+      <div id="linked" class="result" hidden></div>
+      <label class="drop" id="checkDrop">
+        <strong>Choose the picture</strong>
+        <span>Click here or drop it: a copy, a download, or a photo or scan of a print</span>
+        <input id="checkFile" type="file" accept="image/*" hidden>
+      </label>
+    </section>
+
+    <!-- Check, step 2: whose signatures -->
+    <section class="step" id="c2" hidden>
+      <h2>Who is the artist?</h2>
+      <p>Artists share a signatures file. Use whichever you were given:</p>
+      <div class="box">
+        <p><strong>A web address</strong> from the artist's website</p>
+        <div class="row tight">
+          <input id="listUrl" type="url" placeholder="https://example.com/signatures.json" aria-label="Web address of the artist's signatures">
+          <button id="listLoad" type="button">Use</button>
+        </div>
+      </div>
+      <div class="box">
+        <p><strong>A file</strong> the artist sent you</p>
+        <label class="button">Open the signatures file<input id="listFile" type="file" accept=".json,application/json" multiple hidden></label>
+      </div>
+      <ul id="sources" class="sources"></ul>
+      <div class="row"><button id="checkGo" class="primary" type="button" disabled>Check the picture</button><button type="button" data-go="c1">Back</button></div>
+    </section>
+
+    <!-- Check, step 3: the result -->
+    <section class="step" id="c3" hidden>
+      <h2>Result</h2>
+      <div id="result" class="result" role="status"></div>
+      <div class="stage" id="checkStage">
+        <div class="frame" id="checkFrame"><img id="checkImage" alt="The picture being checked"><div class="pick" id="checkPick" hidden></div></div>
+      </div>
+      <p class="note">Photo or scan with a margin around the artwork? Drag across the picture to mark just the artwork, and it is checked again.</p>
+      <div class="row">
+        <button id="checkAnother" class="primary" type="button">Check another picture</button>
+        <button id="checkWhole" type="button" hidden>Use the whole picture</button>
+        <button type="button" data-go="c2">Change the artist</button>
+      </div>
+    </section>
   </main>
 
   <footer>
