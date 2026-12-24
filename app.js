@@ -346,14 +346,16 @@ $("mineFile").addEventListener("change", async () => {
 $("mineSave").addEventListener("click", () => save("signatures.json", makeList(signing.key.public, signing.records)));
 
 // ---- Start ---------------------------------------------------------------------------------
-// Links and QR codes look like  .../#list=<address of a list>&id=<code of one artwork>
+// Links and QR codes look like  .../#list=<address of a list>&id=<code of one artwork>  or just  .../#id=<code>
 {
   const link = new URLSearchParams(location.hash.slice(1));
   wanted = /^[0-9a-f]{24}$/.test(link.get("id") || "") ? link.get("id") : null;
   const recent = JSON.parse(localStorage.getItem("art-signer-lists") || "[]");
-  if (link.get("list")) {
-    $("listUrl").value = link.get("list");
-    loadList(link.get("list"));
+  // A link with only a code means the list of the website this tool is on: /data/signatures.json
+  const list = link.get("list") || (wanted && new URL("/data/signatures.json", location.href).href);
+  if (list) {
+    $("listUrl").value = list;
+    loadList(list);
   } else if (recent[0]) $("listUrl").value = recent[0];
 }
 showKey();
